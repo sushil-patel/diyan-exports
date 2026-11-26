@@ -32,6 +32,47 @@ function EnquiryForm() {
   const [serverError, setServerError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
+  const validateForm = (): Record<string, string> => {
+    const errors: Record<string, string> = {};
+    const name = formData.name.trim();
+    const email = formData.email.trim();
+    const tel = formData.tel.trim();
+    const address = formData.address.trim();
+    const message = formData.message.trim();
+
+    if (!name) {
+      errors.name = "Name is required";
+    } else if (name.length < 2 || name.length > 100) {
+      errors.name = "Name must be between 2 and 100 characters";
+    }
+
+    if (!email) {
+      errors.email = "Email is required";
+    } else if (email.length > 150 || !/^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email)) {
+      errors.email = "Please enter a valid email address";
+    }
+
+    if (tel) {
+      if (tel.length > 30) {
+        errors.tel = "Phone number must not exceed 30 characters";
+      } else if (!/^\+?[0-9][0-9\s\-().]{6,29}$/.test(tel)) {
+        errors.tel = "Please enter a valid phone number";
+      }
+    }
+
+    if (address.length > 255) {
+      errors.address = "Address must not exceed 255 characters";
+    }
+
+    if (!message) {
+      errors.message = "Message requirement is required";
+    } else if (message.length < 10 || message.length > 2000) {
+      errors.message = "Message must be between 10 and 2000 characters";
+    }
+
+    return errors;
+  };
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -47,10 +88,25 @@ function EnquiryForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
     setSuccess(false);
     setServerError(null);
+
+    const clientErrors = validateForm();
+    if (Object.keys(clientErrors).length > 0) {
+      setFieldErrors(clientErrors);
+      return;
+    }
+
+    setLoading(true);
     setFieldErrors({});
+
+    const payload = {
+      name: formData.name.trim(),
+      address: formData.address.trim(),
+      email: formData.email.trim(),
+      tel: formData.tel.trim(),
+      message: formData.message.trim(),
+    };
 
     try {
       const res = await fetch("/api/enquiries", {
@@ -58,7 +114,7 @@ function EnquiryForm() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(payload),
       });
 
       const data = await res.json();
@@ -111,7 +167,7 @@ function EnquiryForm() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} noValidate className="space-y-6">
         {/* Name Input */}
         <div className="space-y-1">
           <label htmlFor="name" className="block text-sm font-semibold text-brand-earth dark:text-brand-sand">
@@ -122,6 +178,10 @@ function EnquiryForm() {
             id="name"
             name="name"
             required
+            minLength={2}
+            maxLength={100}
+            autoComplete="name"
+            aria-invalid={Boolean(fieldErrors.name)}
             value={formData.name}
             onChange={handleChange}
             placeholder="John Doe"
@@ -146,6 +206,9 @@ function EnquiryForm() {
             id="email"
             name="email"
             required
+            maxLength={150}
+            autoComplete="email"
+            aria-invalid={Boolean(fieldErrors.email)}
             value={formData.email}
             onChange={handleChange}
             placeholder="customer@domain.com"
@@ -167,14 +230,24 @@ function EnquiryForm() {
               Telephone / Mobile
             </label>
             <input
-              type="text"
+              type="tel"
               id="tel"
               name="tel"
+              maxLength={30}
+              autoComplete="tel"
+              aria-invalid={Boolean(fieldErrors.tel)}
               value={formData.tel}
               onChange={handleChange}
               placeholder="+1 (555) 019-2834"
-              className="w-full px-4 py-3 rounded-xl border border-brand-sand dark:border-brand-sand/10 bg-background text-sm focus:outline-none focus:ring-2 focus:ring-brand-green/20 focus:border-brand-green"
+              className={`w-full px-4 py-3 rounded-xl border bg-background text-sm focus:outline-none focus:ring-2 ${
+                fieldErrors.tel
+                  ? "border-brand-spice focus:ring-brand-spice/20"
+                  : "border-brand-sand dark:border-brand-sand/10 focus:ring-brand-green/20 focus:border-brand-green"
+              }`}
             />
+            {fieldErrors.tel && (
+              <span className="block text-xs font-semibold text-brand-spice">{fieldErrors.tel}</span>
+            )}
           </div>
 
           {/* Address Input */}
@@ -186,24 +259,42 @@ function EnquiryForm() {
               type="text"
               id="address"
               name="address"
+              maxLength={255}
+              autoComplete="street-address"
+              aria-invalid={Boolean(fieldErrors.address)}
               value={formData.address}
               onChange={handleChange}
               placeholder="Street, State, Country"
-              className="w-full px-4 py-3 rounded-xl border border-brand-sand dark:border-brand-sand/10 bg-background text-sm focus:outline-none focus:ring-2 focus:ring-brand-green/20 focus:border-brand-green"
+              className={`w-full px-4 py-3 rounded-xl border bg-background text-sm focus:outline-none focus:ring-2 ${
+                fieldErrors.address
+                  ? "border-brand-spice focus:ring-brand-spice/20"
+                  : "border-brand-sand dark:border-brand-sand/10 focus:ring-brand-green/20 focus:border-brand-green"
+              }`}
             />
+            {fieldErrors.address && (
+              <span className="block text-xs font-semibold text-brand-spice">{fieldErrors.address}</span>
+            )}
           </div>
         </div>
 
         {/* Requirement Message Input */}
         <div className="space-y-1">
-          <label htmlFor="message" className="block text-sm font-semibold text-brand-earth dark:text-brand-sand">
-            Requirement Details *
-          </label>
+          <div className="flex items-center justify-between">
+            <label htmlFor="message" className="block text-sm font-semibold text-brand-earth dark:text-brand-sand">
+              Requirement Details *
+            </label>
+            <span className="text-xs text-foreground/50 dark:text-brand-sand/50">
+              {formData.message.length}/2000
+            </span>
+          </div>
           <textarea
             id="message"
             name="message"
             required
+            minLength={10}
+            maxLength={2000}
             rows={5}
+            aria-invalid={Boolean(fieldErrors.message)}
             value={formData.message}
             onChange={handleChange}
             placeholder="List specifications, volume (MT), packaging preference, and target port..."

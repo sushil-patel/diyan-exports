@@ -114,10 +114,11 @@ class DiyanExportApplicationTests {
 
         mockMvc.perform(post("/api/enquiries")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"name\":\"\",\"email\":\"not-an-email\",\"message\":\"\"}"))
+                        .content("{\"name\":\"A\",\"email\":\"not-an-email\",\"tel\":\"abc\",\"message\":\"short\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.details.name").exists())
                 .andExpect(jsonPath("$.details.email").exists())
+                .andExpect(jsonPath("$.details.tel").exists())
                 .andExpect(jsonPath("$.details.message").exists());
 
         mockMvc.perform(post("/api/enquiries")

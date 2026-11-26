@@ -13,7 +13,7 @@ Marketing and enquiry platform for **Diyan Exports**, a merchant exporter of agr
 
 - Dynamic category and product catalog served from SQLite via the Spring Boot API (`products/[categorySlug]/[productSlug]`).
 - Company information and interactive certification showcase.
-- Enquiry intake form backed by a Next.js server-side API route (`/api/enquiries`) that proxies submissions cleanly to the backend without browser CORS issues.
+- Enquiry intake form with client- and server-side validation, backed by a Next.js server-side API route (`/api/enquiries`) that proxies submissions cleanly to the backend without browser CORS issues.
 - Admin portal (`/admin` and `/admin/enquiries`) protected by manual credential login against Spring Security (`ROLE_ADMIN` for `/admin/**`) with BCrypt password encoding, search filtering, and CSV/XLSX export.
 - Single unified `application.properties` using SQLite (`diyan_exports.db`) as the default database for all environments.
 - Light and dark theming driven by CSS design tokens in `frontend/src/app/globals.css`.
@@ -111,3 +111,8 @@ cd backend && ./mvnw test
 # Frontend lint & production build
 cd frontend && npm run lint && npm run build
 ```
+
+## Deployment (Free Tier)
+
+- **Backend (`backend/`):** Deploy using the included `backend/Dockerfile` on a container host (e.g. Render, Koyeb, or Railway) with `ADMIN_USERNAME` and `ADMIN_PASSWORD` environment variables configured.
+- **Frontend (`frontend/`):** Deploy to Vercel with root directory `frontend` and `BACKEND_URL` set to your deployed backend URL.
