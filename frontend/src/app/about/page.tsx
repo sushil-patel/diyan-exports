@@ -9,7 +9,7 @@ export default function About() {
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
           <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-white">About Us</h1>
           <p className="text-brand-sand/80 max-w-xl mx-auto text-sm sm:text-base leading-relaxed">
-            Learn about Diyan Exports' legacy, values, and commitment to global trade quality.
+            Learn about Diyan Exports&apos; legacy, values, and commitment to global trade quality.
           </p>
         </div>
       </section>

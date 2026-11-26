@@ -12,7 +12,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api")
-@CrossOrigin(origins = "${app.cors.allowed-origins}") // CrossOrigin configured to allow origins dynamically from properties
 public class PublicController {
 
     private final ProductService productService;

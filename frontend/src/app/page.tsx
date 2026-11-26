@@ -102,7 +102,7 @@ export default function Home() {
           </div>
 
           <h1 className="text-4xl sm:text-6xl font-extrabold text-white tracking-tight leading-none max-w-4xl mx-auto">
-            Connecting India's Premium <span className="text-brand-gold">Agriculture</span> to Global Markets
+            Connecting India&apos;s Premium <span className="text-brand-gold">Agriculture</span> to Global Markets
           </h1>
 
           <p className="text-lg sm:text-xl text-brand-sand/80 max-w-2xl mx-auto leading-relaxed">
@@ -140,7 +140,7 @@ export default function Home() {
                 Uncompromising Quality. Tailored to Your Specifications.
               </h2>
               <p className="text-foreground/75 dark:text-brand-sand/80 leading-relaxed">
-                As a new-generation merchant exporter, we focus strictly on **Customer Satisfaction**. We don't believe in one-size-fits-all. Diyan Exports delivers customized processing solutions, aligning sorting parameters, packing weights, and blending grades to match your specific corporate and geographic standards.
+                As a new-generation merchant exporter, we focus strictly on <strong>Customer Satisfaction</strong>. We don&apos;t believe in one-size-fits-all. Diyan Exports delivers customized processing solutions, aligning sorting parameters, packing weights, and blending grades to match your specific corporate and geographic standards.
               </p>
               <p className="text-foreground/75 dark:text-brand-sand/80 leading-relaxed">
                 From procurement at major APMC yards to final containerization, our systems prioritize hygiene and chemical safety. We partner with farmers to procure raw seeds, ensuring freshness, organic viability, and traceability.
@@ -179,7 +179,7 @@ export default function Home() {
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="text-center space-y-3">
             <span className="text-brand-gold text-xs font-bold uppercase tracking-widest block">
-              Direct from India's Agro Belts
+              Direct from India&apos;s Agro Belts
             </span>
             <h2 className="text-3xl font-bold tracking-tight text-brand-earth dark:text-white">
               Exporter Commodities

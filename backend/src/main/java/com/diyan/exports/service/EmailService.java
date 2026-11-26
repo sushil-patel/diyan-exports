@@ -11,15 +11,16 @@ public class EmailService {
     private static final Logger logger = LoggerFactory.getLogger(EmailService.class);
 
     public void sendEnquiryNotification(Enquiry enquiry) {
-        logger.info("==================================================");
-        logger.info("NEW ENQUIRY RECEIVED (MOCK EMAIL SYSTEM)");
-        logger.info("To: inquiry@diyanexports.com");
-        logger.info("From: {} <{}>", enquiry.getName(), enquiry.getEmail());
-        logger.info("Tel: {}", enquiry.getTel());
-        logger.info("Address: {}", enquiry.getAddress());
-        logger.info("Message Details:");
-        logger.info("--------------------------------------------------");
-        logger.info(enquiry.getMessage());
-        logger.info("==================================================");
+        logger.info("New enquiry saved (id={}, name={}, email={})",
+                enquiry.getId(),
+                sanitizeForLog(enquiry.getName()),
+                sanitizeForLog(enquiry.getEmail()));
+    }
+
+    private String sanitizeForLog(String value) {
+        if (value == null) {
+            return "";
+        }
+        return value.replaceAll("[\\r\\n\\t]", " ").trim();
     }
 }

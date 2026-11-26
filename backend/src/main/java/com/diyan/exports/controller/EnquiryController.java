@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/enquiries")
-@CrossOrigin(origins = "${app.cors.allowed-origins}")
 public class EnquiryController {
 
     private final EnquiryService enquiryService;

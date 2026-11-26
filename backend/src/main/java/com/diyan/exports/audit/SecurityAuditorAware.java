@@ -1,15 +1,24 @@
 package com.diyan.exports.audit;
 
 import org.springframework.data.domain.AuditorAware;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
 
 @Component
 public class SecurityAuditorAware implements AuditorAware<String> {
+
     @Override
     public Optional<String> getCurrentAuditor() {
-        // Return a default system user for the MVP since security is deferred
-        return Optional.of("SYSTEM_USER");
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null
+                || !authentication.isAuthenticated()
+                || authentication instanceof AnonymousAuthenticationToken) {
+            return Optional.of("SYSTEM_USER");
+        }
+        return Optional.ofNullable(authentication.getName());
     }
 }

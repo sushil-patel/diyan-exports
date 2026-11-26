@@ -1,29 +1,8 @@
 import Link from "next/link";
 import { ArrowLeft, Send, CheckCircle2 } from "lucide-react";
+import { fetchProductDetail, type Product } from "@/lib/api";
 
-async function getProductDetail(productSlug: string) {
-  try {
-    const res = await fetch(`http://localhost:8080/api/products/${productSlug}`, {
-      next: { revalidate: 60 }
-    });
-    if (!res.ok) {
-      throw new Error(`Failed to fetch product details for ${productSlug}`);
-    }
-    return res.json();
-  } catch (error) {
-    console.error(`Error fetching product details for ${productSlug}:`, error);
-    return null;
-  }
-}
-
-interface Product {
-  id: number;
-  name: string;
-  slug: string;
-  botanicalName: string;
-  description: string;
-  specifications: Record<string, string>;
-}
+export const dynamic = "force-dynamic";
 
 interface Props {
   params: Promise<{
@@ -34,7 +13,7 @@ interface Props {
 
 export default async function ProductDetailPage({ params }: Props) {
   const { categorySlug, productSlug } = await params;
-  const product: Product | null = await getProductDetail(productSlug);
+  const product: Product | null = await fetchProductDetail(productSlug);
 
   if (!product) {
     return (
@@ -42,7 +21,7 @@ export default async function ProductDetailPage({ params }: Props) {
         <div className="text-center space-y-4 p-8 bg-brand-sand/30 rounded-3xl border border-brand-sand/50 max-w-md">
           <h2 className="text-xl font-bold text-brand-earth">Product Not Found</h2>
           <p className="text-sm text-foreground/70">
-            We couldn't retrieve details for <code className="bg-brand-sand px-1.5 py-0.5 rounded text-brand-spice">{productSlug}</code>. Make sure your local Spring Boot backend is running.
+            We couldn&apos;t retrieve details for <code className="bg-brand-sand px-1.5 py-0.5 rounded text-brand-spice">{productSlug}</code>. Please check the category catalog or contact us directly.
           </p>
           <Link href={`/products/${categorySlug}`} className="inline-flex items-center text-sm font-semibold text-brand-green hover:underline">
             <ArrowLeft className="mr-1.5 h-4 w-4" /> Back to Category

@@ -1,18 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, ArrowRight, Wheat } from "lucide-react";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
   const pathname = usePathname();
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const navLinks = [
     { name: "Home", href: "/" },
@@ -23,7 +18,7 @@ export default function Navbar() {
     { name: "Contact Us", href: "/contact" },
   ];
 
-  const isActive = (path: string) => mounted && pathname === path;
+  const isActive = (path: string) => pathname === path;
 
   return (
     <nav className="sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b border-brand-sand dark:border-brand-sand/10">

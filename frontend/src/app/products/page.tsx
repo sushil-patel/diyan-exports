@@ -1,28 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, Wheat, Flame, Sun, Sparkles, Sprout } from "lucide-react";
+import { fetchCategories, type Category } from "@/lib/api";
 
-// Server component fetching categories from Spring Boot API on the server side
-async function getCategories() {
-  try {
-    const res = await fetch("http://localhost:8080/api/categories", {
-      next: { revalidate: 60 } // Cache data for 60 seconds
-    });
-    if (!res.ok) {
-      throw new Error("Failed to fetch categories");
-    }
-    return res.json();
-  } catch (error) {
-    console.error("Error fetching categories, falling back to empty list:", error);
-    return [];
-  }
-}
-
-interface Category {
-  id: number;
-  name: string;
-  slug: string;
-  url: string;
-}
+export const dynamic = "force-dynamic";
 
 interface CategoryThemeConfig {
   icon: typeof Wheat;
@@ -56,7 +36,7 @@ const fallbackThemeCycle: CategoryThemeConfig[] = [
 ];
 
 export default async function ProductsPage() {
-  const categories: Category[] = await getCategories();
+  const categories: Category[] = await fetchCategories();
 
   return (
     <div className="bg-background min-h-screen">
@@ -82,7 +62,7 @@ export default async function ProductsPage() {
             <Wheat className="h-12 w-12 text-brand-gold mx-auto animate-pulse" />
             <h2 className="text-xl font-bold text-brand-earth dark:text-white">Product Catalog Temporarily Offline</h2>
             <p className="text-foreground/70 dark:text-brand-sand/70 max-w-md mx-auto text-sm">
-              Please contact the administrator or verify your backend service is running.
+              We are currently refreshing our catalog. Please try again shortly or reach out via our enquiry form.
             </p>
           </div>
         ) : (

@@ -1,39 +1,36 @@
 "use client";
 
-import React, { useState, useEffect, Suspense } from "react";
+import React, { useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { Send, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
 
+function buildInitialMessage(productSlug: string | null): string {
+  if (!productSlug) {
+    return "";
+  }
+  const productName = productSlug
+    .split("-")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+  return `Hello, we would like to request price quotations, test certificates, and samples for ${productName}. Please advise on delivery timelines and packing options.`;
+}
+
 function EnquiryForm() {
   const searchParams = useSearchParams();
-  
-  const [formData, setFormData] = useState({
+  const initialProductSlug = searchParams.get("product");
+
+  const [formData, setFormData] = useState(() => ({
     name: "",
     address: "",
     email: "",
     tel: "",
-    message: "",
-  });
+    message: buildInitialMessage(initialProductSlug),
+  }));
 
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-
-  // Auto-populate message if product query parameter is present (e.g. from Product Detail page)
-  useEffect(() => {
-    const productSlug = searchParams.get("product");
-    if (productSlug) {
-      const productName = productSlug
-        .split("-")
-        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-        .join(" ");
-      setFormData((prev) => ({
-        ...prev,
-        message: `Hello, we would like to request price quotations, test certificates, and samples for ${productName}. Please advise on delivery timelines and packing options.`,
-      }));
-    }
-  }, [searchParams]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -56,13 +53,10 @@ function EnquiryForm() {
     setFieldErrors({});
 
     try {
-      const res = await fetch("http://localhost:8080/api/enquiries", {
+      const res = await fetch("/api/enquiries", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Basic ${btoa(
-            `${process.env.NEXT_PUBLIC_ENQUIRY_USERNAME}:${process.env.NEXT_PUBLIC_ENQUIRY_PASSWORD}`
-          )}`,
         },
         body: JSON.stringify(formData),
       });
@@ -80,7 +74,7 @@ function EnquiryForm() {
       }
     } catch (err) {
       console.error("Enquiry submission error:", err);
-      setServerError("Unable to connect to the backend server. Please verify Spring Boot is running.");
+      setServerError("Unable to connect to the server. Please try again later.");
     } finally {
       setLoading(false);
     }
