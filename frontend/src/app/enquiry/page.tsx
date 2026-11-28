@@ -15,10 +15,7 @@ function buildInitialMessage(productSlug: string | null): string {
   return `Hello, we would like to request price quotations, test certificates, and samples for ${productName}. Please advise on delivery timelines and packing options.`;
 }
 
-function EnquiryForm() {
-  const searchParams = useSearchParams();
-  const initialProductSlug = searchParams.get("product");
-
+function EnquiryForm({ initialProductSlug }: { initialProductSlug: string | null }) {
   const [formData, setFormData] = useState(() => ({
     name: "",
     address: "",
@@ -137,7 +134,7 @@ function EnquiryForm() {
   };
 
   return (
-    <div className="bg-white dark:bg-brand-earth/95 rounded-3xl border border-brand-sand dark:border-brand-sand/15 p-8 md:p-12 shadow-sm space-y-8">
+    <div className="bg-white dark:bg-brand-earth/95 rounded-3xl border border-brand-sand dark:border-brand-sand/15 p-5 sm:p-8 md:p-12 shadow-sm space-y-8">
       <div className="space-y-2 text-center">
         <h2 className="text-2xl font-bold text-brand-earth dark:text-white">Enquiry Intake Sheet</h2>
         <p className="text-xs text-foreground/60 dark:text-brand-sand/60">Fields marked with * are mandatory for processing.</p>
@@ -192,7 +189,7 @@ function EnquiryForm() {
             }`}
           />
           {fieldErrors.name && (
-            <span className="block text-xs font-semibold text-brand-spice">{fieldErrors.name}</span>
+            <span className="block text-xs font-semibold text-brand-spice dark:text-brand-spice-light">{fieldErrors.name}</span>
           )}
         </div>
 
@@ -219,7 +216,7 @@ function EnquiryForm() {
             }`}
           />
           {fieldErrors.email && (
-            <span className="block text-xs font-semibold text-brand-spice">{fieldErrors.email}</span>
+            <span className="block text-xs font-semibold text-brand-spice dark:text-brand-spice-light">{fieldErrors.email}</span>
           )}
         </div>
 
@@ -246,7 +243,7 @@ function EnquiryForm() {
               }`}
             />
             {fieldErrors.tel && (
-              <span className="block text-xs font-semibold text-brand-spice">{fieldErrors.tel}</span>
+              <span className="block text-xs font-semibold text-brand-spice dark:text-brand-spice-light">{fieldErrors.tel}</span>
             )}
           </div>
 
@@ -272,7 +269,7 @@ function EnquiryForm() {
               }`}
             />
             {fieldErrors.address && (
-              <span className="block text-xs font-semibold text-brand-spice">{fieldErrors.address}</span>
+              <span className="block text-xs font-semibold text-brand-spice dark:text-brand-spice-light">{fieldErrors.address}</span>
             )}
           </div>
         </div>
@@ -305,7 +302,7 @@ function EnquiryForm() {
             }`}
           />
           {fieldErrors.message && (
-            <span className="block text-xs font-semibold text-brand-spice">{fieldErrors.message}</span>
+            <span className="block text-xs font-semibold text-brand-spice dark:text-brand-spice-light">{fieldErrors.message}</span>
           )}
         </div>
 
@@ -334,6 +331,12 @@ function EnquiryForm() {
   );
 }
 
+function EnquiryFormWrapper() {
+  const searchParams = useSearchParams();
+  const productSlug = searchParams.get("product");
+  return <EnquiryForm key={productSlug ?? "default"} initialProductSlug={productSlug} />;
+}
+
 export default function EnquiryPage() {
   return (
     <div className="bg-background min-h-screen">
@@ -352,13 +355,13 @@ export default function EnquiryPage() {
       <section className="py-16 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <Suspense
           fallback={
-            <div className="bg-white dark:bg-brand-earth/95 rounded-3xl border border-brand-sand p-8 md:p-12 shadow-sm text-center py-16 flex flex-col items-center justify-center space-y-3">
+            <div className="bg-white dark:bg-brand-earth/95 rounded-3xl border border-brand-sand dark:border-brand-sand/15 p-8 md:p-12 shadow-sm text-center py-16 flex flex-col items-center justify-center space-y-3">
               <Loader2 className="h-8 w-8 text-brand-green animate-spin" />
-              <p className="text-sm text-foreground/50">Loading Enquiry Form...</p>
+              <p className="text-sm text-foreground/50 dark:text-brand-sand/60">Loading Enquiry Form...</p>
             </div>
           }
         >
-          <EnquiryForm />
+          <EnquiryFormWrapper />
         </Suspense>
       </section>
     </div>

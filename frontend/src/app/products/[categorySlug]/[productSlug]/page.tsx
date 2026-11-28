@@ -17,13 +17,13 @@ export default async function ProductDetailPage({ params }: Props) {
 
   if (!product) {
     return (
-      <div className="bg-background min-h-screen flex items-center justify-center">
-        <div className="text-center space-y-4 p-8 bg-brand-sand/30 rounded-3xl border border-brand-sand/50 max-w-md">
-          <h2 className="text-xl font-bold text-brand-earth">Product Not Found</h2>
-          <p className="text-sm text-foreground/70">
-            We couldn&apos;t retrieve details for <code className="bg-brand-sand px-1.5 py-0.5 rounded text-brand-spice">{productSlug}</code>. Please check the category catalog or contact us directly.
+      <div className="bg-background min-h-screen flex items-center justify-center px-4">
+        <div className="text-center space-y-4 p-8 bg-brand-sand/30 dark:bg-brand-earth/50 rounded-3xl border border-brand-sand/50 dark:border-brand-sand/15 max-w-md w-full">
+          <h2 className="text-xl font-bold text-brand-earth dark:text-white">Product Not Found</h2>
+          <p className="text-sm text-foreground/70 dark:text-brand-sand/80">
+            We couldn&apos;t retrieve details for <code className="bg-brand-sand dark:bg-brand-earth px-1.5 py-0.5 rounded text-brand-spice dark:text-brand-spice-light">{productSlug}</code>. Please check the category catalog or contact us directly.
           </p>
-          <Link href={`/products/${categorySlug}`} className="inline-flex items-center text-sm font-semibold text-brand-green hover:underline">
+          <Link href={`/products/${categorySlug}`} className="inline-flex items-center text-sm font-semibold text-brand-green dark:text-brand-green-light hover:underline">
             <ArrowLeft className="mr-1.5 h-4 w-4" /> Back to Category
           </Link>
         </div>
@@ -81,30 +81,32 @@ export default async function ProductDetailPage({ params }: Props) {
             
             {product.specifications && Object.keys(product.specifications).length > 0 ? (
               <div className="border border-brand-sand dark:border-brand-sand/15 rounded-2xl overflow-hidden bg-white dark:bg-brand-earth/95 shadow-sm">
-                <table className="min-w-full divide-y divide-brand-sand dark:divide-brand-sand/15">
-                  <thead className="bg-brand-sand/50 dark:bg-brand-earth/50">
-                    <tr>
-                      <th scope="col" className="px-6 py-3.5 text-left text-xs font-bold text-brand-earth dark:text-brand-gold uppercase tracking-wider">
-                        Parameter
-                      </th>
-                      <th scope="col" className="px-6 py-3.5 text-left text-xs font-bold text-brand-earth dark:text-brand-gold uppercase tracking-wider">
-                        Specification Value
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-brand-sand dark:divide-brand-sand/15 text-sm">
-                    {Object.entries(product.specifications).map(([key, val]) => (
-                      <tr key={key} className="hover:bg-brand-sand/20 dark:hover:bg-brand-earth/40 transition-colors">
-                        <td className="px-6 py-4 font-semibold text-brand-earth dark:text-brand-sand capitalize">
-                          {key.replace(/([A-Z])/g, " $1")}
-                        </td>
-                        <td className="px-6 py-4 text-foreground/80 dark:text-brand-sand/90">
-                          {val}
-                        </td>
+                <div className="overflow-x-auto">
+                  <table className="min-w-full divide-y divide-brand-sand dark:divide-brand-sand/15">
+                    <thead className="bg-brand-sand/50 dark:bg-brand-earth/50">
+                      <tr>
+                        <th scope="col" className="px-4 sm:px-6 py-3.5 text-left text-xs font-bold text-brand-earth dark:text-brand-gold uppercase tracking-wider">
+                          Parameter
+                        </th>
+                        <th scope="col" className="px-4 sm:px-6 py-3.5 text-left text-xs font-bold text-brand-earth dark:text-brand-gold uppercase tracking-wider">
+                          Specification Value
+                        </th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody className="divide-y divide-brand-sand dark:divide-brand-sand/15 text-sm">
+                      {Object.entries(product.specifications).map(([key, val]) => (
+                        <tr key={key} className="hover:bg-brand-sand/20 dark:hover:bg-brand-earth/40 transition-colors">
+                          <td className="px-4 sm:px-6 py-4 font-semibold text-brand-earth dark:text-brand-sand capitalize">
+                            {key.replace(/([A-Z])/g, " $1")}
+                          </td>
+                          <td className="px-4 sm:px-6 py-4 text-foreground/80 dark:text-brand-sand/90">
+                            {val}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             ) : (
               <p className="text-sm text-foreground/60 dark:text-brand-sand/65 italic">

@@ -1,13 +1,43 @@
+"use client";
+
 import { CheckCircle2, Eye, Compass } from "lucide-react";
+import { fetchQualityPoints, type QualityPoint } from "@/lib/api";
+import { useEffect, useState } from "react";
 
 export default function Quality() {
-  const points = [
-    "Products are tested by the Spices Board of India and SGS Labs to ensure international compliance.",
-    "Aflatoxin levels (4 levels check) and Sudan Dye levels (5 levels check) are strictly verified.",
-    "Raw materials are stored in dry, temperature-controlled warehouse conditions to prevent pest or mold infestation.",
-    "Pesticide residue testing is carried out for all organic shipments to ensure zero trace contaminants.",
-    "Airtight poly packs and corrugated master cartoon boxes are used to prevent leakage during sea transit.",
-  ];
+  const [points, setPoints] = useState<string[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchQualityPoints().then((data: QualityPoint[]) => {
+      if (!cancelled) {
+        setPoints(data.map((p) => p.content));
+        setLoading(false);
+      }
+    });
+    return () => { cancelled = true; };
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="bg-background min-h-screen">
+        <section className="bg-brand-earth text-white py-16 sm:py-20 relative overflow-hidden">
+          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
+            <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-white">Quality Policy</h1>
+            <p className="text-brand-sand/80 max-w-xl mx-auto text-sm sm:text-base leading-relaxed">
+              Purity and standard compliance are the foundation of Diyan Exports.
+            </p>
+          </div>
+        </section>
+        <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center py-16">
+            <p className="text-brand-earth dark:text-brand-sand/70">Loading quality policy...</p>
+          </div>
+        </section>
+      </div>
+    );
+  }
 
   return (
     <div className="bg-background min-h-screen">

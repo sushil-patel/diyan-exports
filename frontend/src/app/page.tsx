@@ -1,89 +1,91 @@
 import Link from "next/link";
 import { ArrowRight, ShieldCheck, Globe, Settings, Award, HeartHandshake, Flame, Sun, Sparkles, Sprout } from "lucide-react";
 import Certifications from "@/components/Certifications";
+import { fetchCategories, fetchFeatures, type Category, type Feature } from "@/lib/api";
 
-export default function Home() {
-  const categories = [
-    {
-      name: "Spices",
-      slug: "spices",
-      desc: "Pure whole seeds (Cumin, Fennel, Coriander, Red Chilli, Black Pepper) cleaned to 99% purity.",
-      badge: "Whole Seeds",
-      icon: Flame,
-      theme: {
-        border: "border-t-4 border-t-brand-spice border-brand-sand dark:border-brand-sand/10 hover:border-brand-spice/60",
-        badge: "bg-brand-spice/15 text-brand-spice dark:text-brand-spice-light border border-brand-spice/30",
-        iconBox: "bg-brand-spice/15 text-brand-spice dark:text-brand-spice-light border border-brand-spice/20",
-        link: "text-brand-spice dark:text-brand-spice-light hover:text-brand-spice/80",
-        hoverTitle: "group-hover:text-brand-spice dark:group-hover:text-brand-spice-light",
-      },
-    },
-    {
-      name: "Oil Seeds",
-      slug: "oil-seeds",
-      desc: "Mechanically hulled sesame seeds, groundnuts, mustard, and castor seeds processed sanitarily.",
-      badge: "Hulled Seeds",
-      icon: Sun,
-      theme: {
-        border: "border-t-4 border-t-brand-gold border-brand-sand dark:border-brand-sand/10 hover:border-brand-gold/60",
-        badge: "bg-brand-gold/15 text-brand-gold dark:text-brand-gold-light border border-brand-gold/30",
-        iconBox: "bg-brand-gold/15 text-brand-gold dark:text-brand-gold-light border border-brand-gold/20",
-        link: "text-brand-gold dark:text-brand-gold-light hover:text-brand-gold/80",
-        hoverTitle: "group-hover:text-brand-gold dark:group-hover:text-brand-gold-light",
-      },
-    },
-    {
-      name: "Powdered Spices",
-      slug: "powdered-spices",
-      desc: "Fine grounded chillies, cumin, coriander, and turmeric powders with locked-in natural oils.",
-      badge: "Ground & Blends",
-      icon: Sparkles,
-      theme: {
-        border: "border-t-4 border-t-amber-600 dark:border-t-amber-500 border-brand-sand dark:border-brand-sand/10 hover:border-amber-500/60",
-        badge: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30",
-        iconBox: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/20",
-        link: "text-amber-700 dark:text-amber-300 hover:text-amber-800",
-        hoverTitle: "group-hover:text-amber-600 dark:group-hover:text-amber-300",
-      },
-    },
-    {
-      name: "Herbs",
-      slug: "herbs",
-      desc: "High quality organic psyllium husk (Isabgol), senna leaves, and ajwain seeds.",
-      badge: "Botanicals",
-      icon: Sprout,
-      theme: {
-        border: "border-t-4 border-t-brand-green dark:border-t-brand-green-light border-brand-sand dark:border-brand-sand/10 hover:border-brand-green/60",
-        badge: "bg-brand-green/15 dark:bg-brand-green-light/15 text-brand-green dark:text-brand-green-light border border-brand-green/30 dark:border-brand-green-light/30",
-        iconBox: "bg-brand-green/15 dark:bg-brand-green-light/15 text-brand-green dark:text-brand-green-light border border-brand-green/30 dark:border-brand-green-light/30",
-        link: "text-brand-green dark:text-brand-green-light hover:text-brand-green/80",
-        hoverTitle: "group-hover:text-brand-green dark:group-hover:text-brand-green-light",
-      },
-    },
-  ];
+const ICON_MAP: Record<string, typeof Flame> = {
+  Flame,
+  Sun,
+  Sparkles,
+  Sprout,
+};
 
-  const features = [
-    {
-      title: "Stringent Quality Control",
-      desc: "Every batch is inspected for Aflatoxin and Sudan dye compliance, verified by Spices Board of India and SGS Labs.",
-      icon: ShieldCheck,
-    },
-    {
-      title: "Global Custom Logistics",
-      desc: "Handling sea-cargo freight and customs clearances to major ports worldwide with precision.",
-      icon: Globe,
-    },
-    {
-      title: "Customer-First Blending",
-      desc: "We customize grinding mesh sizes, packaging weight, labeling, and purity grades to match your specific country laws.",
-      icon: HeartHandshake,
-    },
-    {
-      title: "Advanced Processing Hub",
-      desc: "Cleaned, sorted, and packed using state-of-the-art color sorter and gravity separator systems.",
-      icon: Settings,
-    },
-  ];
+interface CategoryTheme {
+  border: string;
+  badge: string;
+  iconBox: string;
+  link: string;
+  hoverTitle: string;
+}
+
+const THEME_MAP: Record<string, CategoryTheme> = {
+  spices: {
+    border: "border-t-4 border-t-brand-spice border-brand-sand dark:border-brand-sand/10 hover:border-brand-spice/60",
+    badge: "bg-brand-spice/15 text-brand-spice dark:text-brand-spice-light border border-brand-spice/30",
+    iconBox: "bg-brand-spice/15 text-brand-spice dark:text-brand-spice-light border border-brand-spice/20",
+    link: "text-brand-spice dark:text-brand-spice-light hover:text-brand-spice/80",
+    hoverTitle: "group-hover:text-brand-spice dark:group-hover:text-brand-spice-light",
+  },
+  "oil-seeds": {
+    border: "border-t-4 border-t-brand-gold border-brand-sand dark:border-brand-sand/10 hover:border-brand-gold/60",
+    badge: "bg-brand-gold/15 text-brand-gold dark:text-brand-gold-light border border-brand-gold/30",
+    iconBox: "bg-brand-gold/15 text-brand-gold dark:text-brand-gold-light border border-brand-gold/20",
+    link: "text-brand-gold dark:text-brand-gold-light hover:text-brand-gold/80",
+    hoverTitle: "group-hover:text-brand-gold dark:group-hover:text-brand-gold-light",
+  },
+  "powdered-spices": {
+    border: "border-t-4 border-t-amber-600 dark:border-t-amber-500 border-brand-sand dark:border-brand-sand/10 hover:border-amber-500/60",
+    badge: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30",
+    iconBox: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/20",
+    link: "text-amber-700 dark:text-amber-300 hover:text-amber-800",
+    hoverTitle: "group-hover:text-amber-600 dark:group-hover:text-amber-300",
+  },
+  herbs: {
+    border: "border-t-4 border-t-brand-green dark:border-t-brand-green-light border-brand-sand dark:border-brand-sand/10 hover:border-brand-green/60",
+    badge: "bg-brand-green/15 dark:bg-brand-green-light/15 text-brand-green dark:text-brand-green-light border border-brand-green/30 dark:border-brand-green-light/30",
+    iconBox: "bg-brand-green/15 dark:bg-brand-green-light/15 text-brand-green dark:text-brand-green-light border border-brand-green/30 dark:border-brand-green-light/30",
+    link: "text-brand-green dark:text-brand-green-light hover:text-brand-green/80",
+    hoverTitle: "group-hover:text-brand-green dark:group-hover:text-brand-green-light",
+  },
+};
+
+export default async function Home() {
+  const categories: Category[] = await fetchCategories();
+  const features: Feature[] = await fetchFeatures();
+
+  const homeCategories = categories.slice(0, 4).map((cat) => {
+    const theme = THEME_MAP[cat.slug] || THEME_MAP.spices;
+    const Icon = ICON_MAP[cat.slug === "spices" ? "Flame" : cat.slug === "oil-seeds" ? "Sun" : cat.slug === "powdered-spices" ? "Sparkles" : "Sprout"];
+    const badgeMap: Record<string, string> = {
+      spices: "Whole Seeds",
+      "oil-seeds": "Hulled Seeds",
+      "powdered-spices": "Ground & Blends",
+      herbs: "Botanicals",
+    };
+    return {
+      name: cat.name,
+      slug: cat.slug,
+      desc: "",
+      badge: badgeMap[cat.slug] || cat.name,
+      icon: Icon,
+      theme,
+    };
+  });
+
+  const homeFeatures = features.map((feat) => {
+    const IconMap: Record<string, typeof ShieldCheck> = {
+      ShieldCheck,
+      Globe,
+      HeartHandshake,
+      Settings,
+    };
+    const Icon = IconMap[feat.iconName] || ShieldCheck;
+    return {
+      title: feat.title,
+      desc: feat.description,
+      icon: Icon,
+    };
+  });
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -147,21 +149,21 @@ export default function Home() {
               </p>
             </div>
             
-            <div className="grid grid-cols-2 gap-6">
-              <div className="bg-white dark:bg-brand-earth/50 p-6 rounded-2xl border border-brand-sand dark:border-brand-sand/10 border-t-2 border-t-brand-green dark:border-t-brand-green-light text-center space-y-2 shadow-sm">
-                <span className="block text-4xl font-extrabold text-brand-green dark:text-brand-green-light">100%</span>
+            <div className="grid grid-cols-2 gap-3 sm:gap-6">
+              <div className="bg-white dark:bg-brand-earth/50 p-4 sm:p-6 rounded-2xl border border-brand-sand dark:border-brand-sand/10 border-t-2 border-t-brand-green dark:border-t-brand-green-light text-center space-y-2 shadow-sm">
+                <span className="block text-2xl sm:text-3xl lg:text-4xl font-extrabold text-brand-green dark:text-brand-green-light">100%</span>
                 <span className="text-xs font-semibold text-brand-earth dark:text-white uppercase tracking-wider">Aflatoxin Compliant</span>
               </div>
-              <div className="bg-white dark:bg-brand-earth/50 p-6 rounded-2xl border border-brand-sand dark:border-brand-sand/10 border-t-2 border-t-brand-green dark:border-t-brand-green-light text-center space-y-2 shadow-sm">
-                <span className="block text-4xl font-extrabold text-brand-green dark:text-brand-green-light">99.5%</span>
+              <div className="bg-white dark:bg-brand-earth/50 p-4 sm:p-6 rounded-2xl border border-brand-sand dark:border-brand-sand/10 border-t-2 border-t-brand-green dark:border-t-brand-green-light text-center space-y-2 shadow-sm">
+                <span className="block text-2xl sm:text-3xl lg:text-4xl font-extrabold text-brand-green dark:text-brand-green-light">99.5%</span>
                 <span className="text-xs font-semibold text-brand-earth dark:text-white uppercase tracking-wider">Seed Purity Grade</span>
               </div>
-              <div className="bg-white dark:bg-brand-earth/50 p-6 rounded-2xl border border-brand-sand dark:border-brand-sand/10 border-t-2 border-t-brand-green dark:border-t-brand-green-light text-center space-y-2 shadow-sm">
-                <span className="block text-4xl font-extrabold text-brand-green dark:text-brand-green-light">Flexible</span>
+              <div className="bg-white dark:bg-brand-earth/50 p-4 sm:p-6 rounded-2xl border border-brand-sand dark:border-brand-sand/10 border-t-2 border-t-brand-green dark:border-t-brand-green-light text-center space-y-2 shadow-sm">
+                <span className="block text-2xl sm:text-3xl lg:text-4xl font-extrabold text-brand-green dark:text-brand-green-light">Flexible</span>
                 <span className="text-xs font-semibold text-brand-earth dark:text-white uppercase tracking-wider">Airtight Packaging</span>
               </div>
-              <div className="bg-white dark:bg-brand-earth/50 p-6 rounded-2xl border border-brand-sand dark:border-brand-sand/10 border-t-2 border-t-brand-green dark:border-t-brand-green-light text-center space-y-2 shadow-sm">
-                <span className="block text-4xl font-extrabold text-brand-green dark:text-brand-green-light">Client</span>
+              <div className="bg-white dark:bg-brand-earth/50 p-4 sm:p-6 rounded-2xl border border-brand-sand dark:border-brand-sand/10 border-t-2 border-t-brand-green dark:border-t-brand-green-light text-center space-y-2 shadow-sm">
+                <span className="block text-2xl sm:text-3xl lg:text-4xl font-extrabold text-brand-green dark:text-brand-green-light">Client</span>
                 <span className="text-xs font-semibold text-brand-earth dark:text-white uppercase tracking-wider">First Philosophy</span>
               </div>
             </div>
@@ -190,11 +192,11 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {categories.map((cat) => {
+            {homeCategories.map((cat) => {
               const Icon = cat.icon;
               return (
                 <div
-                  key={cat.name}
+                  key={cat.slug}
                   className={`bg-white dark:bg-brand-earth/95 p-6 rounded-2xl shadow-sm hover:shadow-md transition-all border flex flex-col justify-between group ${cat.theme.border}`}
                 >
                   <div className="space-y-4">
@@ -212,7 +214,7 @@ export default function Home() {
                         {cat.name}
                       </h3>
                       <p className="text-sm text-foreground/75 dark:text-brand-sand/80 leading-relaxed">
-                        {cat.desc}
+                        {cat.desc || `Premium ${cat.name.toLowerCase()} for international export.`}
                       </p>
                     </div>
                   </div>
@@ -227,6 +229,16 @@ export default function Home() {
                 </div>
               );
             })}
+          </div>
+
+          <div className="text-center">
+            <Link
+              href="/products"
+              className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl border border-brand-sand dark:border-brand-sand/20 bg-white dark:bg-brand-earth/80 text-sm font-semibold text-brand-earth dark:text-white hover:border-brand-gold hover:text-brand-gold transition-colors group"
+            >
+              View All Product Categories
+              <ArrowRight className="ml-1.5 h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
+            </Link>
           </div>
         </div>
       </section>
@@ -250,7 +262,7 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {features.map((feat) => {
+            {homeFeatures.map((feat) => {
               const Icon = feat.icon;
               return (
                 <div

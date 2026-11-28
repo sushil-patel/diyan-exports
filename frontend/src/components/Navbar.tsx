@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, ArrowRight, Wheat } from "lucide-react";
@@ -8,6 +8,45 @@ import { Menu, X, ArrowRight, Wheat } from "lucide-react";
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
+  const navRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsOpen(false);
+      }
+    };
+
+    const handlePointerDown = (e: PointerEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+
+    const handleResize = () => {
+      if (window.innerWidth >= 768) {
+        setIsOpen(false);
+      }
+    };
+
+    const handlePopState = () => {
+      setIsOpen(false);
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("pointerdown", handlePointerDown);
+    window.addEventListener("resize", handleResize);
+    window.addEventListener("popstate", handlePopState);
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("resize", handleResize);
+      window.removeEventListener("popstate", handlePopState);
+    };
+  }, [isOpen]);
 
   const navLinks = [
     { name: "Home", href: "/" },
@@ -18,14 +57,24 @@ export default function Navbar() {
     { name: "Contact Us", href: "/contact" },
   ];
 
-  const isActive = (path: string) => pathname === path;
+  const isActive = (path: string) =>
+    path === "/"
+      ? pathname === "/"
+      : pathname === path || pathname.startsWith(`${path}/`);
 
   return (
-    <nav className="sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b border-brand-sand dark:border-brand-sand/10">
+    <nav
+      ref={navRef}
+      className="sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b border-brand-sand dark:border-brand-sand/10"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
           {/* Logo and Brand Name */}
-          <Link href="/" className="flex items-center space-x-2 group">
+          <Link
+            href="/"
+            onClick={() => setIsOpen(false)}
+            className="flex items-center space-x-2 group"
+          >
             <div className="bg-brand-green p-2 rounded-lg text-brand-gold group-hover:scale-105 transition-transform">
               <Wheat className="h-6 w-6" />
             </div>
@@ -61,9 +110,12 @@ export default function Navbar() {
           {/* Mobile Menu Button */}
           <div className="md:hidden">
             <button
-              onClick={() => setIsOpen(!isOpen)}
-              className="p-2 rounded-lg text-foreground hover:bg-brand-sand transition-colors"
+              type="button"
+              onClick={() => setIsOpen((prev) => !prev)}
+              className="p-2 rounded-lg text-foreground hover:bg-brand-sand dark:hover:bg-white/10 active:bg-brand-sand dark:active:bg-white/15 transition-colors"
               aria-label="Toggle Menu"
+              aria-expanded={isOpen}
+              aria-controls="mobile-nav-drawer"
             >
               {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
             </button>
@@ -73,7 +125,10 @@ export default function Navbar() {
 
       {/* Mobile Drawer Navigation */}
       {isOpen && (
-        <div className="md:hidden border-t border-brand-sand bg-background">
+        <div
+          id="mobile-nav-drawer"
+          className="md:hidden border-t border-brand-sand dark:border-brand-sand/10 bg-background max-h-[calc(100vh-5rem)] overflow-y-auto"
+        >
           <div className="px-2 pt-2 pb-4 space-y-1 sm:px-3">
             {navLinks.map((link) => (
               <Link
