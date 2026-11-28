@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { X, Award, ShieldCheck, FileCheck, CheckCircle2, BookmarkCheck } from "lucide-react";
+import { X, Award, ShieldCheck } from "lucide-react";
 
 interface Certificate {
   id: string;

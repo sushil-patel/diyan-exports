@@ -36,3 +36,20 @@ build/
 .env
 .env.*
 !.env.example
+
+### Databases & local data ###
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+data/
+
+### Logs ###
+*.log
+
+### OS Noise ###
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini

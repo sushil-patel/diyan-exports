@@ -1,29 +1,8 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Wheat } from "lucide-react";
+import { fetchCategoryProducts, type Product } from "@/lib/api";
 
-async function getCategoryProducts(categorySlug: string) {
-  try {
-    const res = await fetch(`http://localhost:8080/api/categories/${categorySlug}`, {
-      next: { revalidate: 60 }
-    });
-    if (!res.ok) {
-      throw new Error(`Failed to fetch products for category ${categorySlug}`);
-    }
-    return res.json();
-  } catch (error) {
-    console.error(`Error fetching products for ${categorySlug}:`, error);
-    return [];
-  }
-}
-
-interface Product {
-  id: number;
-  name: string;
-  slug: string;
-  botanicalName: string;
-  description: string;
-  specifications: Record<string, string>;
-}
+export const dynamic = "force-dynamic";
 
 interface Props {
   params: Promise<{
@@ -79,7 +58,7 @@ const defaultTheme: ThemeConfig = categoryThemeMap.spices;
 
 export default async function CategoryProductsPage({ params }: Props) {
   const { categorySlug } = await params;
-  const products: Product[] = await getCategoryProducts(categorySlug);
+  const products: Product[] = await fetchCategoryProducts(categorySlug);
   const theme = categoryThemeMap[categorySlug] || defaultTheme;
   
   // Format slug name for presentation if fallback is empty
