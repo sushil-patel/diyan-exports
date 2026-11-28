@@ -49,10 +49,7 @@ export interface CompanyInfo {
 }
 
 export function getBackendUrl(): string {
-  const url =
-    process.env.BACKEND_URL ||
-    process.env.NEXT_PUBLIC_BACKEND_URL ||
-    "http://localhost:8080";
+  const url = process.env.BACKEND_URL || "http://localhost:8080";
   return url.replace(/\/+$/, "");
 }
 
@@ -60,6 +57,7 @@ export async function fetchCategories(): Promise<Category[]> {
   try {
     const res = await fetch(`${getBackendUrl()}/api/categories`, {
       next: { revalidate: 60 },
+      signal: AbortSignal.timeout(15000),
     });
     if (!res.ok) {
       throw new Error(`Failed to fetch categories (${res.status})`);
@@ -117,8 +115,8 @@ export async function fetchProductDetail(
 
 export async function fetchCertifications(): Promise<Certification[]> {
   try {
-    const res = await fetch(`${getBackendUrl()}/api/certifications`, {
-      next: { revalidate: 60 },
+    const res = await fetch("/api/certifications", {
+      signal: AbortSignal.timeout(15000),
     });
     if (!res.ok) {
       throw new Error(`Failed to fetch certifications (${res.status})`);
@@ -134,6 +132,7 @@ export async function fetchFeatures(): Promise<Feature[]> {
   try {
     const res = await fetch(`${getBackendUrl()}/api/features`, {
       next: { revalidate: 60 },
+      signal: AbortSignal.timeout(15000),
     });
     if (!res.ok) {
       throw new Error(`Failed to fetch features (${res.status})`);
@@ -162,8 +161,8 @@ export async function fetchQualityPoints(): Promise<QualityPoint[]> {
 
 export async function fetchCompanyInfo(): Promise<CompanyInfo | null> {
   try {
-    const res = await fetch(`${getBackendUrl()}/api/company-info`, {
-      next: { revalidate: 60 },
+    const res = await fetch("/api/company-info", {
+      signal: AbortSignal.timeout(15000),
     });
     if (!res.ok) {
       throw new Error(`Failed to fetch company info (${res.status})`);

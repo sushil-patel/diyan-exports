@@ -3,6 +3,8 @@ import { ArrowRight, ShieldCheck, Globe, Settings, Award, HeartHandshake, Flame,
 import Certifications from "@/components/Certifications";
 import { fetchCategories, fetchFeatures, type Category, type Feature } from "@/lib/api";
 
+export const dynamic = "force-dynamic";
+
 const ICON_MAP: Record<string, typeof Flame> = {
   Flame,
   Sun,
@@ -81,6 +83,7 @@ export default async function Home() {
     };
     const Icon = IconMap[feat.iconName] || ShieldCheck;
     return {
+      id: feat.id,
       title: feat.title,
       desc: feat.description,
       icon: Icon,
@@ -266,7 +269,7 @@ export default async function Home() {
               const Icon = feat.icon;
               return (
                 <div
-                  key={feat.title}
+                  key={feat.id}
                   className="space-y-4 text-center sm:text-left bg-white dark:bg-brand-earth/95 p-6 rounded-2xl border border-brand-sand dark:border-brand-sand/10 border-t-2 border-t-brand-green dark:border-t-brand-green-light hover:border-brand-green/50 dark:hover:border-brand-green-light/50 shadow-sm transition-all group"
                 >
                   <div className="mx-auto sm:mx-0 p-3 rounded-xl w-fit bg-brand-green/15 dark:bg-brand-green-light/20 text-brand-green dark:text-brand-green-light border border-brand-green/20 dark:border-brand-green-light/30 shadow-sm group-hover:scale-105 transition-transform">
