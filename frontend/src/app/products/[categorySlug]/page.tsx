@@ -52,6 +52,38 @@ const categoryThemeMap: Record<string, ThemeConfig> = {
     buttonHover: "hover:bg-brand-green hover:text-white dark:hover:bg-brand-green-light dark:hover:text-brand-earth",
     heroGlow: "rgba(45,106,79,0.3)",
   },
+  "pulses-grains": {
+    borderTop: "border-t-4 border-t-brand-gold hover:border-brand-gold/60",
+    titleHover: "group-hover:text-brand-gold dark:group-hover:text-brand-gold-light",
+    badge: "bg-brand-gold/15 text-brand-gold dark:text-brand-gold-light border border-brand-gold/30",
+    buttonBg: "bg-brand-gold/10 dark:bg-brand-gold/20 text-brand-gold dark:text-brand-gold-light border border-brand-gold/30",
+    buttonHover: "hover:bg-brand-gold hover:text-brand-earth dark:hover:bg-brand-gold dark:hover:text-brand-earth",
+    heroGlow: "rgba(184,134,11,0.3)",
+  },
+  feeds: {
+    borderTop: "border-t-4 border-t-brand-green dark:border-t-brand-green-light hover:border-brand-green/60",
+    titleHover: "group-hover:text-brand-green dark:group-hover:text-brand-green-light",
+    badge: "bg-brand-green/15 dark:bg-brand-green-light/20 text-brand-green dark:text-brand-green-light border border-brand-green/30 dark:border-brand-green-light/30",
+    buttonBg: "bg-brand-green/10 dark:bg-brand-green-light/15 text-brand-green dark:text-brand-green-light border border-brand-green/30 dark:border-brand-green-light/30",
+    buttonHover: "hover:bg-brand-green hover:text-white dark:hover:bg-brand-green-light dark:hover:text-brand-earth",
+    heroGlow: "rgba(45,106,79,0.3)",
+  },
+  "cotton-cotton-yarn": {
+    borderTop: "border-t-4 border-t-amber-600 dark:border-t-amber-500 hover:border-amber-500/60",
+    titleHover: "group-hover:text-amber-600 dark:group-hover:text-amber-300",
+    badge: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30",
+    buttonBg: "bg-amber-600/10 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-600/30",
+    buttonHover: "hover:bg-amber-600 hover:text-white dark:hover:bg-amber-600 dark:hover:text-white",
+    heroGlow: "rgba(217,119,6,0.3)",
+  },
+  "guar-guar-gum": {
+    borderTop: "border-t-4 border-t-brand-spice hover:border-brand-spice/60",
+    titleHover: "group-hover:text-brand-spice dark:group-hover:text-brand-spice-light",
+    badge: "bg-brand-spice/15 text-brand-spice dark:text-brand-spice-light border border-brand-spice/30",
+    buttonBg: "bg-brand-spice/10 dark:bg-brand-spice/20 text-brand-spice dark:text-brand-spice-light border border-brand-spice/30",
+    buttonHover: "hover:bg-brand-spice hover:text-white dark:hover:bg-brand-spice dark:hover:text-white",
+    heroGlow: "rgba(160,82,45,0.3)",
+  },
 };
 
 const defaultTheme: ThemeConfig = categoryThemeMap.spices;
@@ -99,7 +131,7 @@ export default async function CategoryProductsPage({ params }: Props) {
             <Wheat className="h-12 w-12 text-brand-gold mx-auto animate-pulse" />
             <h2 className="text-xl font-bold text-brand-earth dark:text-white">No Products Found</h2>
             <p className="text-foreground/70 dark:text-brand-sand/70 max-w-md mx-auto text-sm">
-              Please check if the backend contains seed data for the category <code className="bg-brand-sand dark:bg-brand-earth px-1.5 py-0.5 rounded text-brand-spice">{categorySlug}</code>.
+              Please check if the backend contains seed data for the category <code className="bg-brand-sand dark:bg-brand-earth px-1.5 py-0.5 rounded text-brand-spice dark:text-brand-spice-light">{categorySlug}</code>.
             </p>
           </div>
         ) : (

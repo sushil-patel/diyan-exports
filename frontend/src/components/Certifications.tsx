@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { X, Award, ShieldCheck } from "lucide-react";
+import { fetchCertifications, type Certification } from "@/lib/api";
 
 interface Certificate {
   id: string;
@@ -13,101 +14,104 @@ interface Certificate {
   details: string;
 }
 
+const ICON_MAP: Record<string, typeof Award> = {
+  iso22000: Award,
+  haccp: ShieldCheck,
+  spicesboard: Award,
+  apeda: Award,
+  fda: Award,
+  halal: Award,
+  kosher: Award,
+};
+
 export default function Certifications() {
   const [activeCert, setActiveCert] = useState<Certificate | null>(null);
+  const [certificates, setCertificates] = useState<Certificate[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const certificates: Certificate[] = [
-    {
-      id: "iso22000",
-      name: "ISO 22000:2018",
-      authority: "Food Safety Management System (FSMS)",
-      certNumber: "IN-908271-FS",
-      scope: "Processing, Cleaning, Sorting, and Exporting of Seeds, Spices, and Agricultural Commodities.",
-      validUntil: "12-Aug-2028",
-      details: "Internationally recognized standard for control of food safety hazards across the export distribution chain.",
-    },
-    {
-      id: "haccp",
-      name: "HACCP Certified",
-      authority: "Hazard Analysis Critical Control Point",
-      certNumber: "HP-3091-HA",
-      scope: "Hygienic processing, grading, sorting, and airtight packing of whole & ground spices.",
-      validUntil: "24-Oct-2027",
-      details: "Ensures critical processing points are continuously monitored to prevent physical, chemical, or biological contamination.",
-    },
-    {
-      id: "spicesboard",
-      name: "Spices Board of India",
-      authority: "Ministry of Commerce & Industry, Govt. of India",
-      certNumber: "SB-EXP-2026-882",
-      scope: "Registered Exporter of Spices and Cardamom derivatives.",
-      validUntil: "31-Mar-2030",
-      details: "Mandatory registration confirming our standing as an official merchant exporter from the Govt. of India.",
-    },
-    {
-      id: "apeda",
-      name: "APEDA Member",
-      authority: "Agricultural & Processed Food Products Export Development Authority",
-      certNumber: "AP-REG-0987-AG",
-      scope: "Export of agricultural commodities, pulses, oil seeds, and non-basmati grains.",
-      validUntil: "15-Jan-2029",
-      details: "Confirms our products comply with national export standards for quality, pest control, and standard packaging.",
-    },
-    {
-      id: "fda",
-      name: "FDA Compliant",
-      authority: "US Food and Drug Administration (Facility Registry)",
-      certNumber: "FDA-REG-1092873",
-      scope: "Processing and export of human food commodities to the United States.",
-      validUntil: "31-Dec-2027",
-      details: "Confirms our facilities comply with USA food manufacturing guidelines and sanitary conditions.",
-    },
-    {
-      id: "halal",
-      name: "HALAL Certified",
-      authority: "Halal India Certification Authority",
-      certNumber: "HI-CERT-7736-H",
-      scope: "100% vegetarian agricultural products, spices, and oil seeds.",
-      validUntil: "09-Jun-2028",
-      details: "Guarantees that products are prepared, processed, and packed strictly in accordance with Islamic dietary laws.",
-    },
-    {
-      id: "kosher",
-      name: "KOSHER Certified",
-      authority: "Global Kosher Registries",
-      certNumber: "GK-REG-4491-K",
-      scope: "Pure spices, hulled seeds, and organic herbs.",
-      validUntil: "20-Sep-2028",
-      details: "Verifies the purity of processing systems, confirming zero cross-contamination with non-kosher ingredients.",
-    },
-  ];
+  useEffect(() => {
+    let cancelled = false;
+    fetchCertifications().then((data) => {
+      if (!cancelled) {
+        setCertificates(
+          data.map((c) => ({
+            id: c.certId,
+            name: c.name,
+            authority: c.authority,
+            certNumber: c.certNumber,
+            scope: c.scope,
+            validUntil: c.validUntil,
+            details: c.details,
+          }))
+        );
+        setLoading(false);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!activeCert) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setActiveCert(null);
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [activeCert]);
 
   const renderCards = () =>
-    certificates.map((cert) => (
-      <button
-        key={cert.id}
-        onClick={() => setActiveCert(cert)}
-        className="flex-shrink-0 w-72 bg-white dark:bg-brand-earth/95 p-6 rounded-2xl border border-brand-sand/70 dark:border-brand-sand/10 hover:border-brand-accent hover:shadow-md hover:scale-[1.01] transition-all text-left flex flex-col justify-between cursor-pointer space-y-4"
-      >
-        <div className="space-y-2">
-          <div className="bg-brand-green/10 text-brand-accent p-2 rounded-xl w-fit">
-            <Award className="h-5 w-5" />
+    certificates.map((cert) => {
+      const Icon = ICON_MAP[cert.id] || Award;
+      return (
+        <button
+          key={cert.id}
+          onClick={() => setActiveCert(cert)}
+          className="flex-shrink-0 w-72 bg-white dark:bg-brand-earth/95 p-6 rounded-2xl border border-brand-sand/70 dark:border-brand-sand/10 hover:border-brand-accent hover:shadow-md hover:scale-[1.01] transition-all text-left flex flex-col justify-between cursor-pointer space-y-4"
+        >
+          <div className="space-y-2">
+            <div className="bg-brand-green/10 text-brand-accent p-2 rounded-xl w-fit">
+              <Icon className="h-5 w-5" />
+            </div>
+            <h3 className="font-bold text-lg text-brand-earth dark:text-white whitespace-normal leading-tight">
+              {cert.name}
+            </h3>
+            <p className="text-xs text-brand-gold font-semibold tracking-wide uppercase">
+              {cert.authority.length > 35 ? `${cert.authority.substring(0, 35)}...` : cert.authority}
+            </p>
           </div>
-          <h3 className="font-bold text-lg text-brand-earth dark:text-white whitespace-normal leading-tight">
-            {cert.name}
-          </h3>
-          <p className="text-xs text-brand-gold font-semibold tracking-wide uppercase">
-            {cert.authority.length > 35 ? `${cert.authority.substring(0, 35)}...` : cert.authority}
-          </p>
+          <div className="text-xs text-brand-accent font-bold flex items-center">
+            Click to View Certificate
+          </div>
+        </button>
+      );
+    });
+
+  if (loading) {
+    return (
+      <section className="py-20 bg-brand-sand/15 dark:bg-brand-earth/20 overflow-hidden border-t border-b border-brand-sand dark:border-brand-sand/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center space-y-3 py-20">
+            <span className="text-brand-gold text-xs font-bold uppercase tracking-widest block">
+              Quality Credentials
+            </span>
+            <h2 className="text-3xl font-bold tracking-tight text-brand-earth dark:text-white">
+              Global Certifications & Accreditations
+            </h2>
+            <p className="text-foreground/75 dark:text-brand-sand/75 max-w-xl mx-auto text-sm">
+              Loading certifications...
+            </p>
+          </div>
         </div>
-        <div className="text-xs text-brand-accent font-bold flex items-center">
-          Click to View Certificate
-        </div>
-      </button>
-    ));
+      </section>
+    );
+  }
 
   return (
-    <section className="py-20 bg-brand-sand/15 overflow-hidden border-t border-b border-brand-sand">
+    <section className="py-20 bg-brand-sand/15 dark:bg-brand-earth/20 overflow-hidden border-t border-b border-brand-sand dark:border-brand-sand/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Heading */}
@@ -118,7 +122,7 @@ export default function Certifications() {
           <h2 className="text-3xl font-bold tracking-tight text-brand-earth dark:text-white">
             Global Certifications & Accreditations
           </h2>
-          <p className="text-foreground/75 max-w-xl mx-auto text-sm">
+          <p className="text-foreground/75 dark:text-brand-sand/75 max-w-xl mx-auto text-sm">
             Our processing systems are certified by leading global agencies, confirming compliance with hygiene, quality, and export trade regulations. Click any card to preview.
           </p>
         </div>
@@ -135,13 +139,23 @@ export default function Certifications() {
 
       {/* Certificate Modal Overlay */}
       {activeCert && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 sm:p-6 transition-opacity">
-          <div className="relative w-full max-w-2xl bg-brand-sand rounded-3xl border-4 border-double border-brand-gold/60 p-8 sm:p-12 shadow-2xl text-center space-y-8 flex flex-col justify-between items-center text-brand-earth max-h-[90vh] overflow-y-auto">
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 sm:p-6 transition-opacity"
+          onClick={() => setActiveCert(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="cert-modal-title"
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-2xl bg-brand-sand rounded-3xl border-4 border-double border-brand-gold/60 p-6 sm:p-12 shadow-2xl text-center space-y-6 sm:space-y-8 flex flex-col justify-between items-center text-brand-earth max-h-[90vh] overflow-y-auto"
+          >
             
             {/* Close Button */}
             <button
+              type="button"
               onClick={() => setActiveCert(null)}
-              className="absolute top-4 right-4 p-2 rounded-full hover:bg-brand-sand/50 text-brand-earth transition-colors"
+              className="absolute top-4 right-4 p-2 rounded-full hover:bg-brand-earth/10 text-brand-earth transition-colors"
               aria-label="Close Modal"
             >
               <X className="h-6 w-6" />
@@ -161,7 +175,7 @@ export default function Certifications() {
             <div className="space-y-6 max-w-lg w-full border-t border-b border-brand-gold/20 py-6">
               <div>
                 <span className="text-xs text-brand-earth/60 uppercase tracking-wider block">Standard</span>
-                <h3 className="text-2xl font-extrabold tracking-tight text-brand-green">
+                <h3 id="cert-modal-title" className="text-2xl font-extrabold tracking-tight text-brand-green">
                   {activeCert.name}
                 </h3>
               </div>
@@ -183,7 +197,7 @@ export default function Certifications() {
                 </p>
               </div>
 
-              <div className="grid grid-cols-2 gap-4 text-left bg-brand-sand/35 p-4 rounded-xl border border-brand-gold/10">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left bg-brand-sand/35 p-4 rounded-xl border border-brand-gold/10">
                 <div>
                   <span className="text-[10px] text-brand-earth/60 uppercase tracking-wider block">Cert Number</span>
                   <span className="text-xs font-bold text-brand-earth">{activeCert.certNumber}</span>

@@ -15,10 +15,7 @@ function buildInitialMessage(productSlug: string | null): string {
   return `Hello, we would like to request price quotations, test certificates, and samples for ${productName}. Please advise on delivery timelines and packing options.`;
 }
 
-function EnquiryForm() {
-  const searchParams = useSearchParams();
-  const initialProductSlug = searchParams.get("product");
-
+function EnquiryForm({ initialProductSlug }: { initialProductSlug: string | null }) {
   const [formData, setFormData] = useState(() => ({
     name: "",
     address: "",
@@ -31,6 +28,47 @@ function EnquiryForm() {
   const [success, setSuccess] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  const validateForm = (): Record<string, string> => {
+    const errors: Record<string, string> = {};
+    const name = formData.name.trim();
+    const email = formData.email.trim();
+    const tel = formData.tel.trim();
+    const address = formData.address.trim();
+    const message = formData.message.trim();
+
+    if (!name) {
+      errors.name = "Name is required";
+    } else if (name.length < 2 || name.length > 100) {
+      errors.name = "Name must be between 2 and 100 characters";
+    }
+
+    if (!email) {
+      errors.email = "Email is required";
+    } else if (email.length > 150 || !/^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email)) {
+      errors.email = "Please enter a valid email address";
+    }
+
+    if (tel) {
+      if (tel.length > 30) {
+        errors.tel = "Phone number must not exceed 30 characters";
+      } else if (!/^\+?[0-9][0-9\s\-().]{6,29}$/.test(tel)) {
+        errors.tel = "Please enter a valid phone number";
+      }
+    }
+
+    if (address.length > 255) {
+      errors.address = "Address must not exceed 255 characters";
+    }
+
+    if (!message) {
+      errors.message = "Message requirement is required";
+    } else if (message.length < 10 || message.length > 2000) {
+      errors.message = "Message must be between 10 and 2000 characters";
+    }
+
+    return errors;
+  };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -47,10 +85,25 @@ function EnquiryForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
     setSuccess(false);
     setServerError(null);
+
+    const clientErrors = validateForm();
+    if (Object.keys(clientErrors).length > 0) {
+      setFieldErrors(clientErrors);
+      return;
+    }
+
+    setLoading(true);
     setFieldErrors({});
+
+    const payload = {
+      name: formData.name.trim(),
+      address: formData.address.trim(),
+      email: formData.email.trim(),
+      tel: formData.tel.trim(),
+      message: formData.message.trim(),
+    };
 
     try {
       const res = await fetch("/api/enquiries", {
@@ -58,7 +111,7 @@ function EnquiryForm() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(payload),
       });
 
       const data = await res.json();
@@ -81,7 +134,7 @@ function EnquiryForm() {
   };
 
   return (
-    <div className="bg-white dark:bg-brand-earth/95 rounded-3xl border border-brand-sand dark:border-brand-sand/15 p-8 md:p-12 shadow-sm space-y-8">
+    <div className="bg-white dark:bg-brand-earth/95 rounded-3xl border border-brand-sand dark:border-brand-sand/15 p-5 sm:p-8 md:p-12 shadow-sm space-y-8">
       <div className="space-y-2 text-center">
         <h2 className="text-2xl font-bold text-brand-earth dark:text-white">Enquiry Intake Sheet</h2>
         <p className="text-xs text-foreground/60 dark:text-brand-sand/60">Fields marked with * are mandatory for processing.</p>
@@ -111,7 +164,7 @@ function EnquiryForm() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} noValidate className="space-y-6">
         {/* Name Input */}
         <div className="space-y-1">
           <label htmlFor="name" className="block text-sm font-semibold text-brand-earth dark:text-brand-sand">
@@ -122,6 +175,10 @@ function EnquiryForm() {
             id="name"
             name="name"
             required
+            minLength={2}
+            maxLength={100}
+            autoComplete="name"
+            aria-invalid={Boolean(fieldErrors.name)}
             value={formData.name}
             onChange={handleChange}
             placeholder="John Doe"
@@ -132,7 +189,7 @@ function EnquiryForm() {
             }`}
           />
           {fieldErrors.name && (
-            <span className="block text-xs font-semibold text-brand-spice">{fieldErrors.name}</span>
+            <span className="block text-xs font-semibold text-brand-spice dark:text-brand-spice-light">{fieldErrors.name}</span>
           )}
         </div>
 
@@ -146,6 +203,9 @@ function EnquiryForm() {
             id="email"
             name="email"
             required
+            maxLength={150}
+            autoComplete="email"
+            aria-invalid={Boolean(fieldErrors.email)}
             value={formData.email}
             onChange={handleChange}
             placeholder="customer@domain.com"
@@ -156,7 +216,7 @@ function EnquiryForm() {
             }`}
           />
           {fieldErrors.email && (
-            <span className="block text-xs font-semibold text-brand-spice">{fieldErrors.email}</span>
+            <span className="block text-xs font-semibold text-brand-spice dark:text-brand-spice-light">{fieldErrors.email}</span>
           )}
         </div>
 
@@ -167,14 +227,24 @@ function EnquiryForm() {
               Telephone / Mobile
             </label>
             <input
-              type="text"
+              type="tel"
               id="tel"
               name="tel"
+              maxLength={30}
+              autoComplete="tel"
+              aria-invalid={Boolean(fieldErrors.tel)}
               value={formData.tel}
               onChange={handleChange}
               placeholder="+1 (555) 019-2834"
-              className="w-full px-4 py-3 rounded-xl border border-brand-sand dark:border-brand-sand/10 bg-background text-sm focus:outline-none focus:ring-2 focus:ring-brand-green/20 focus:border-brand-green"
+              className={`w-full px-4 py-3 rounded-xl border bg-background text-sm focus:outline-none focus:ring-2 ${
+                fieldErrors.tel
+                  ? "border-brand-spice focus:ring-brand-spice/20"
+                  : "border-brand-sand dark:border-brand-sand/10 focus:ring-brand-green/20 focus:border-brand-green"
+              }`}
             />
+            {fieldErrors.tel && (
+              <span className="block text-xs font-semibold text-brand-spice dark:text-brand-spice-light">{fieldErrors.tel}</span>
+            )}
           </div>
 
           {/* Address Input */}
@@ -186,24 +256,42 @@ function EnquiryForm() {
               type="text"
               id="address"
               name="address"
+              maxLength={255}
+              autoComplete="street-address"
+              aria-invalid={Boolean(fieldErrors.address)}
               value={formData.address}
               onChange={handleChange}
               placeholder="Street, State, Country"
-              className="w-full px-4 py-3 rounded-xl border border-brand-sand dark:border-brand-sand/10 bg-background text-sm focus:outline-none focus:ring-2 focus:ring-brand-green/20 focus:border-brand-green"
+              className={`w-full px-4 py-3 rounded-xl border bg-background text-sm focus:outline-none focus:ring-2 ${
+                fieldErrors.address
+                  ? "border-brand-spice focus:ring-brand-spice/20"
+                  : "border-brand-sand dark:border-brand-sand/10 focus:ring-brand-green/20 focus:border-brand-green"
+              }`}
             />
+            {fieldErrors.address && (
+              <span className="block text-xs font-semibold text-brand-spice dark:text-brand-spice-light">{fieldErrors.address}</span>
+            )}
           </div>
         </div>
 
         {/* Requirement Message Input */}
         <div className="space-y-1">
-          <label htmlFor="message" className="block text-sm font-semibold text-brand-earth dark:text-brand-sand">
-            Requirement Details *
-          </label>
+          <div className="flex items-center justify-between">
+            <label htmlFor="message" className="block text-sm font-semibold text-brand-earth dark:text-brand-sand">
+              Requirement Details *
+            </label>
+            <span className="text-xs text-foreground/50 dark:text-brand-sand/50">
+              {formData.message.length}/2000
+            </span>
+          </div>
           <textarea
             id="message"
             name="message"
             required
+            minLength={10}
+            maxLength={2000}
             rows={5}
+            aria-invalid={Boolean(fieldErrors.message)}
             value={formData.message}
             onChange={handleChange}
             placeholder="List specifications, volume (MT), packaging preference, and target port..."
@@ -214,7 +302,7 @@ function EnquiryForm() {
             }`}
           />
           {fieldErrors.message && (
-            <span className="block text-xs font-semibold text-brand-spice">{fieldErrors.message}</span>
+            <span className="block text-xs font-semibold text-brand-spice dark:text-brand-spice-light">{fieldErrors.message}</span>
           )}
         </div>
 
@@ -243,6 +331,12 @@ function EnquiryForm() {
   );
 }
 
+function EnquiryFormWrapper() {
+  const searchParams = useSearchParams();
+  const productSlug = searchParams.get("product");
+  return <EnquiryForm key={productSlug ?? "default"} initialProductSlug={productSlug} />;
+}
+
 export default function EnquiryPage() {
   return (
     <div className="bg-background min-h-screen">
@@ -261,13 +355,13 @@ export default function EnquiryPage() {
       <section className="py-16 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <Suspense
           fallback={
-            <div className="bg-white dark:bg-brand-earth/95 rounded-3xl border border-brand-sand p-8 md:p-12 shadow-sm text-center py-16 flex flex-col items-center justify-center space-y-3">
+            <div className="bg-white dark:bg-brand-earth/95 rounded-3xl border border-brand-sand dark:border-brand-sand/15 p-8 md:p-12 shadow-sm text-center py-16 flex flex-col items-center justify-center space-y-3">
               <Loader2 className="h-8 w-8 text-brand-green animate-spin" />
-              <p className="text-sm text-foreground/50">Loading Enquiry Form...</p>
+              <p className="text-sm text-foreground/50 dark:text-brand-sand/60">Loading Enquiry Form...</p>
             </div>
           }
         >
-          <EnquiryForm />
+          <EnquiryFormWrapper />
         </Suspense>
       </section>
     </div>

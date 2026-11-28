@@ -1,13 +1,54 @@
+"use client";
+
 import { MapPin, Phone, Mail, Clock, ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { fetchCompanyInfo, type CompanyInfo } from "@/lib/api";
+import { useEffect, useState } from "react";
 
 export default function Contact() {
-  const contactDetails = {
-    address: "Poojan complex, G-9, Modhera Rd, Mehsana, Gujarat, India.",
-    phone: ["+91 9904061671", "+91 7016174814"],
-    email: "inquiry@diyanexports.com",
-    hours: "Monday - Saturday: 9:00 AM - 6:00 PM (IST)",
-  };
+  const [contactDetails, setContactDetails] = useState<{
+    address: string;
+    phone: string[];
+    email: string;
+    hours: string;
+  } | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchCompanyInfo().then((info: CompanyInfo | null) => {
+      if (!cancelled) {
+        setContactDetails({
+          address: info?.registeredOfficeAddress || "Poojan complex, G-9, Modhera Rd, Mehsana, Gujarat, India.",
+          phone: info?.contactNumbers || ["+91 9904061671", "+91 7016174814"],
+          email: info?.emails?.[0] || "inquiry@diyanexports.com",
+          hours: "Monday - Saturday: 9:00 AM - 6:00 PM (IST)",
+        });
+        setLoading(false);
+      }
+    });
+    return () => { cancelled = true; };
+  }, []);
+
+  if (loading || !contactDetails) {
+    return (
+      <div className="bg-background min-h-screen">
+        <section className="bg-brand-earth text-white py-16 sm:py-20 relative overflow-hidden">
+          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
+            <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-white">Contact Us</h1>
+            <p className="text-brand-sand/80 max-w-xl mx-auto text-sm sm:text-base leading-relaxed">
+              Get in touch with us for trade collaborations, sample requests, or custom export queries.
+            </p>
+          </div>
+        </section>
+        <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center py-16">
+            <p className="text-brand-earth dark:text-brand-sand/70">Loading contact information...</p>
+          </div>
+        </section>
+      </div>
+    );
+  }
 
   return (
     <div className="bg-background min-h-screen">

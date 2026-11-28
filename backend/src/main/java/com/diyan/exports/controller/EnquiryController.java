@@ -21,13 +21,21 @@ public class EnquiryController {
     @PostMapping
     public ResponseEntity<Enquiry> submitEnquiry(@Valid @RequestBody EnquiryRequest request) {
         Enquiry enquiry = new Enquiry();
-        enquiry.setName(request.getName());
-        enquiry.setAddress(request.getAddress());
-        enquiry.setEmail(request.getEmail());
-        enquiry.setTel(request.getTel());
-        enquiry.setMessage(request.getMessage());
+        enquiry.setName(request.getName().trim());
+        enquiry.setAddress(trimToNull(request.getAddress()));
+        enquiry.setEmail(request.getEmail().trim());
+        enquiry.setTel(trimToNull(request.getTel()));
+        enquiry.setMessage(request.getMessage().trim());
         
         Enquiry saved = enquiryService.saveEnquiry(enquiry);
         return new ResponseEntity<>(saved, HttpStatus.CREATED);
+    }
+
+    private static String trimToNull(String value) {
+        if (value == null) {
+            return null;
+        }
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
     }
 }

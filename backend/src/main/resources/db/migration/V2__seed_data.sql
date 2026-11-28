@@ -1,0 +1,3 @@
+-- Seed data has been moved out of code.
+-- Admin will load reference data via the future data management feature.
+-- See chat for the SQL script of all reference data.

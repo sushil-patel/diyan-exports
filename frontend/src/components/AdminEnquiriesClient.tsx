@@ -137,7 +137,7 @@ export default function AdminEnquiriesClient() {
   if (!authHeader) {
     return (
       <div className="max-w-md mx-auto px-4 py-16">
-        <div className="bg-white dark:bg-brand-earth/95 rounded-3xl border border-brand-sand dark:border-brand-sand/15 p-8 shadow-sm space-y-6">
+        <div className="bg-white dark:bg-brand-earth/95 rounded-3xl border border-brand-sand dark:border-brand-sand/15 p-6 sm:p-8 shadow-sm space-y-6">
           <div className="text-center space-y-2">
             <div className="mx-auto w-12 h-12 rounded-2xl bg-brand-green/10 dark:bg-brand-green/20 flex items-center justify-center text-brand-green dark:text-brand-green-light">
               <Lock className="h-6 w-6" />
@@ -234,7 +234,7 @@ export default function AdminEnquiriesClient() {
             type="button"
             onClick={() => fetchEnquiries(authHeader)}
             disabled={loading}
-            className="inline-flex items-center px-3.5 py-2 rounded-xl border border-brand-sand dark:border-brand-sand/20 bg-white dark:bg-brand-earth text-sm font-medium hover:bg-brand-sand/40 transition-colors disabled:opacity-50"
+            className="inline-flex items-center px-3.5 py-2 rounded-xl border border-brand-sand dark:border-brand-sand/20 bg-white dark:bg-brand-earth text-sm font-medium hover:bg-brand-sand/40 dark:hover:bg-white/10 transition-colors disabled:opacity-50"
           >
             <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
             Refresh

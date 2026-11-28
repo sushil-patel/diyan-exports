@@ -2,11 +2,13 @@ package com.diyan.exports;
 
 import com.diyan.exports.model.Category;
 import com.diyan.exports.model.CompanyInfo;
+import com.diyan.exports.model.Enquiry;
 import com.diyan.exports.model.Product;
 import com.diyan.exports.repositories.CategoryRepository;
 import com.diyan.exports.repositories.CompanyInfoRepository;
 import com.diyan.exports.repositories.EnquiryRepository;
 import com.diyan.exports.repositories.ProductRepository;
+import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,6 +22,9 @@ import java.util.List;
 import java.util.Map;
 
 import static org.hamcrest.Matchers.hasSize;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -45,6 +50,9 @@ class DiyanExportApplicationTests {
 
     @Autowired
     private EnquiryRepository enquiryRepository;
+
+    @Autowired
+    private Flyway flyway;
 
     @BeforeEach
     void setUp() {
@@ -114,10 +122,11 @@ class DiyanExportApplicationTests {
 
         mockMvc.perform(post("/api/enquiries")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"name\":\"\",\"email\":\"not-an-email\",\"message\":\"\"}"))
+                        .content("{\"name\":\"A\",\"email\":\"not-an-email\",\"tel\":\"abc\",\"message\":\"short\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.details.name").exists())
                 .andExpect(jsonPath("$.details.email").exists())
+                .andExpect(jsonPath("$.details.tel").exists())
                 .andExpect(jsonPath("$.details.message").exists());
 
         mockMvc.perform(post("/api/enquiries")
@@ -143,5 +152,53 @@ class DiyanExportApplicationTests {
                         .with(httpBasic("test_admin_user", "test_admin_pass")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
+    void flywaySeedsOnceAndPreservesEditsDeletionsAndSequences() {
+        flyway.clean();
+        flyway.migrate();
+
+        assertEquals(8, categoryRepository.count());
+        assertEquals(32, productRepository.count());
+        assertEquals(1, companyInfoRepository.count());
+
+        Category newCategory = new Category();
+        newCategory.setName("Test Spices");
+        newCategory.setSlug("test-spices");
+        newCategory.setUrl("images/test.png");
+        Category savedCategory = categoryRepository.save(newCategory);
+        assertNotNull(savedCategory.getId());
+        assertTrue(savedCategory.getId() > 8);
+
+        Product newProduct = new Product();
+        newProduct.setCategory(savedCategory);
+        newProduct.setName("Test Cardamom");
+        newProduct.setSlug("test-cardamom");
+        newProduct.setDescription("Fresh cardamom");
+        newProduct.setSpecifications(Map.of("Grade", "A"));
+        Product savedProduct = productRepository.save(newProduct);
+        assertNotNull(savedProduct.getId());
+        assertTrue(savedProduct.getId() > 32);
+
+        Enquiry newEnquiry = new Enquiry();
+        newEnquiry.setName("Seq Check");
+        newEnquiry.setEmail("seq@example.com");
+        newEnquiry.setMessage("Checking enquiry sequence");
+        Enquiry savedEnquiry = enquiryRepository.save(newEnquiry);
+        assertNotNull(savedEnquiry.getId());
+        assertTrue(savedEnquiry.getId() >= 1);
+
+        Product cumin = productRepository.findBySlug("cumin-seeds").orElseThrow();
+        cumin.setDescription("Updated by admin");
+        productRepository.save(cumin);
+
+        Product dill = productRepository.findBySlug("dill-seeds").orElseThrow();
+        productRepository.delete(dill);
+
+        flyway.migrate();
+
+        assertEquals("Updated by admin", productRepository.findBySlug("cumin-seeds").orElseThrow().getDescription());
+        assertTrue(productRepository.findBySlug("dill-seeds").isEmpty());
     }
 }

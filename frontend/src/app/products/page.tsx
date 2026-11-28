@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Wheat, Flame, Sun, Sparkles, Sprout } from "lucide-react";
+import { ArrowRight, Wheat, Flame, Sun, Sparkles, Sprout, Package, Leaf, Layers } from "lucide-react";
 import { fetchCategories, type Category } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
@@ -25,6 +25,22 @@ const categoryThemeMap: Record<string, CategoryThemeConfig> = {
   herbs: {
     badgeLabel: "Organic Botanicals",
     icon: Sprout,
+  },
+  "pulses-grains": {
+    badgeLabel: "Lentils & Grains",
+    icon: Wheat,
+  },
+  feeds: {
+    badgeLabel: "Agro Feeds",
+    icon: Leaf,
+  },
+  "cotton-cotton-yarn": {
+    badgeLabel: "Fiber & Yarns",
+    icon: Layers,
+  },
+  "guar-guar-gum": {
+    badgeLabel: "Industrial Gums",
+    icon: Package,
   },
 };
 

@@ -1,8 +1,25 @@
+"use client";
+
 import Link from "next/link";
 import { Wheat, Mail, Phone, MapPin } from "lucide-react";
+import { fetchCompanyInfo, type CompanyInfo } from "@/lib/api";
+import { useEffect, useState } from "react";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
+  const [companyInfo, setCompanyInfo] = useState<CompanyInfo | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchCompanyInfo().then((info) => {
+      if (!cancelled) {
+        setCompanyInfo(info);
+        setLoading(false);
+      }
+    });
+    return () => { cancelled = true; };
+  }, []);
 
   const links = {
     company: [
@@ -17,6 +34,22 @@ export default function Footer() {
       { name: "Herbs", href: "/products/herbs" },
     ],
   };
+
+  if (loading) {
+    return (
+      <footer className="bg-brand-earth text-brand-sand border-t border-brand-earth/20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+          <div className="text-center py-16">
+            <p className="text-brand-sand/70">Loading company information...</p>
+          </div>
+        </div>
+      </footer>
+    );
+  }
+
+  const address = companyInfo?.registeredOfficeAddress || "Poojan complex, G-9, Modhera Rd, Mehsana, Gujarat, India.";
+  const phones = companyInfo?.contactNumbers || ["+91 9904061671", "+91 7016174814"];
+  const email = companyInfo?.emails?.[0] || "inquiry@diyanexports.com";
 
   return (
     <footer className="bg-brand-earth text-brand-sand border-t border-brand-earth/20">
@@ -79,17 +112,34 @@ export default function Footer() {
               <li className="flex items-start space-x-2">
                 <MapPin className="h-4 w-4 mt-0.5 text-brand-gold flex-shrink-0" />
                 <span>
-                  Poojan complex, G-9, Modhera Rd, Mehsana, Gujarat, India.
+                  {address}
                 </span>
               </li>
               <li className="flex items-center space-x-2">
                 <Phone className="h-4 w-4 text-brand-gold flex-shrink-0" />
-                <span>+91 9904061671, +91 7016174814</span>
+                <span>
+                  {phones.map((ph, idx) => (
+                    <span key={idx}>
+                      {idx < phones.length - 1 ? (
+                        <>
+                          <a href={`tel:${ph.replace(/\s+/g, "")}`} className="hover:text-brand-gold transition-colors">
+                            {ph}
+                          </a>
+                          {", "}
+                        </>
+                      ) : (
+                        <a href={`tel:${ph.replace(/\s+/g, "")}`} className="hover:text-brand-gold transition-colors">
+                          {ph}
+                        </a>
+                      )}
+                    </span>
+                  ))}
+                </span>
               </li>
               <li className="flex items-center space-x-2">
                 <Mail className="h-4 w-4 text-brand-gold flex-shrink-0" />
-                <a href="mailto:inquiry@diyanexports.com" className="hover:text-brand-gold transition-colors">
-                  inquiry@diyanexports.com
+                <a href={`mailto:${email}`} className="hover:text-brand-gold transition-colors">
+                  {email}
                 </a>
               </li>
             </ul>
